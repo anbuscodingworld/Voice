@@ -51,6 +51,7 @@ import voice.core.playback.PlayerController
 import voice.core.playback.RemotePosition
 import voice.core.playback.RemoteProgressImpl
 import voice.core.playback.playstate.PlayStateManager
+import voice.core.protondrive.ProtonCache
 import voice.core.store.Store
 
 class ProgressSyncTest {
@@ -69,7 +70,12 @@ class ProgressSyncTest {
   private val playState =
     MutableStateFlow<PlayStateManager.PlayState>(PlayStateManager.PlayState.Paused)
   private val playStateManager = PlayStateManager(playState)
-  private val coordinator = PlaybackCoordinator(playStateManager, mockk(relaxUnitFun = true))
+  private val coordinator =
+    PlaybackCoordinator(
+      playStateManager,
+      mockk(relaxUnitFun = true),
+      mockk<ProtonCache>(relaxUnitFun = true),
+    )
   private val loadedProgress =
     mockk<LoadedBookProgress> {
       coEvery { applyIfLoaded(any()) } returns LoadedProgressResult.NotLoaded

@@ -52,6 +52,7 @@ import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.playback.AutoRewindAmountStore
 import voice.core.playback.LockScreenSliderStore
 import voice.core.playback.SeekTimeStore
+import voice.core.protondrive.ProtonAccountInfo
 import voice.core.sleeptimer.SleepTimerPreference
 import voice.core.sleeptimer.SleepTimerPreferenceStore
 import voice.core.store.Store
@@ -141,6 +142,10 @@ class SettingsViewModelTest {
         DispatcherProvider(scope.coroutineContext, scope.coroutineContext, scope.coroutineContext),
       serverAccount = serverAccount,
       analytics = analytics,
+      protonDriveService =
+        mockk(relaxUnitFun = true) {
+          every { account } returns flowOf(ProtonAccountInfo())
+        },
     )
 
   @Test

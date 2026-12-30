@@ -9,6 +9,7 @@ dependencies {
   implementation(projects.core.featureflag)
   implementation(projects.core.sleeptimer.api)
   implementation(projects.core.data.api)
+  implementation(projects.core.protondrive.api)
   implementation(projects.core.search)
   implementation(projects.core.analytics.api)
 
@@ -17,6 +18,8 @@ dependencies {
 
   implementation(libs.media3.exoplayer)
   implementation(libs.media3.session)
+  implementation(libs.media3.datasource.okhttp)
+  implementation(libs.okhttp)
 
   testImplementation(libs.media3.testUtils.core)
   testImplementation(libs.media3.testUtils.robolectric)

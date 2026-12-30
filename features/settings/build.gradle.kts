@@ -14,6 +14,7 @@ dependencies {
   implementation(projects.core.initializer)
   implementation(projects.core.documentfile)
   implementation(projects.core.audiobookshelf.api)
+  implementation(projects.core.protondrive.api)
 
   testImplementation(projects.core.store.impl)
 }

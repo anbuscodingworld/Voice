@@ -8,7 +8,10 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.ResolvingDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
@@ -50,11 +53,26 @@ object PlaybackModule {
   @SingleIn(PlaybackScope::class)
   fun mediaSourceFactory(
     context: Context,
-    @RemoteMediaDataSource remoteDataSourceFactory: DataSource.Factory,
+    remoteUriSchemeHandlers: Set<RemoteUriSchemeHandler>,
   ): MediaSource.Factory {
-    // platform: schemes the default data source doesn't know, like the ids of server books, go to
-    // the remote one
-    val dataSourceFactory = DefaultDataSource.Factory(context, remoteDataSourceFactory)
+    // platform: schemes the default data source doesn't know, like the ids of server books, are
+    // rewritten by the handlers in one resolving data source; the resolved spec (a server url or
+    // a cached file:// uri) is then opened by the platform data source
+    var httpUpstream: DataSource.Factory = OkHttpDataSource.Factory(okhttp3.OkHttpClient())
+    for (handler in remoteUriSchemeHandlers) {
+      httpUpstream = handler.wrapUpstream(httpUpstream)
+    }
+    val platform = DefaultDataSource.Factory(context, httpUpstream)
+    val dataSourceFactory = DataSource.Factory {
+      ResolvingDataSource(
+        platform.createDataSource(),
+        object : ResolvingDataSource.Resolver {
+          override fun resolveDataSpec(spec: DataSpec): DataSpec =
+            remoteUriSchemeHandlers.firstOrNull { it.scheme == spec.uri.scheme }?.resolve(spec)
+              ?: spec
+        },
+      )
+    }
     val extractorsFactory = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
     return DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
       .setLoadErrorHandlingPolicy(PlaybackLoadErrorPolicy())

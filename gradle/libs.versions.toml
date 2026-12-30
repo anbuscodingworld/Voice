@@ -15,6 +15,11 @@ agp = "9.5.3"
 ktfmt = "0.65.1"
 spotless = "8.12.0"
 retrofit = "3.0.0"
+# ProtonCore is built against retrofit 2.9, whose bundled R8 rules do not cover R8 full mode.
+# Voice already pins retrofit 3.0.0, which ships the required consumer rules.
+protonCore = "37.1.0"
+# Since 0.36.0 the SDK ships the Rust crypto build under the plain version.
+protonDriveSdk = "0.36.0"
 metro = "1.6.1"
 navigation3 = "1.2.2"
 androidx-lifecycle = "2.11.1"
@@ -86,6 +91,27 @@ media3-testUtils-robolectric = { module = "androidx.media3:media3-test-utils-rob
 glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 workManager = "androidx.work:work-runtime:2.12.0"
+
+proton-drive-sdk = { group = "me.proton.drive", name = "sdk", version.ref = "protonDriveSdk" }
+protoncore-account-manager-dagger = { group = "me.proton.core", name = "account-manager-dagger", version.ref = "protonCore" }
+protoncore-account-manager-presentation = { group = "me.proton.core", name = "account-manager-presentation", version.ref = "protonCore" }
+protoncore-account-dagger = { group = "me.proton.core", name = "account-dagger", version.ref = "protonCore" }
+protoncore-auth-dagger = { group = "me.proton.core", name = "auth-dagger", version.ref = "protonCore" }
+protoncore-auth-presentation = { group = "me.proton.core", name = "auth-presentation", version.ref = "protonCore" }
+protoncore-network-dagger = { group = "me.proton.core", name = "network-dagger", version.ref = "protonCore" }
+protoncore-crypto-dagger = { group = "me.proton.core", name = "crypto-dagger", version.ref = "protonCore" }
+protoncore-key-dagger = { group = "me.proton.core", name = "key-dagger", version.ref = "protonCore" }
+protoncore-user-dagger = { group = "me.proton.core", name = "user-dagger", version.ref = "protonCore" }
+protoncore-humanverification-dagger = { group = "me.proton.core", name = "human-verification-dagger", version.ref = "protonCore" }
+protoncore-challenge-dagger = { group = "me.proton.core", name = "challenge-dagger", version.ref = "protonCore" }
+protoncore-util-android-dagger = { group = "me.proton.core", name = "util-android-dagger", version.ref = "protonCore" }
+protoncore-configuration-data = { group = "me.proton.core", name = "configuration-data", version.ref = "protonCore" }
+protoncore-feature-flag-dagger = { group = "me.proton.core", name = "feature-flag-dagger", version.ref = "protonCore" }
+protoncore-event-manager-dagger = { group = "me.proton.core", name = "event-manager-dagger", version.ref = "protonCore" }
+protoncore-data-room = { group = "me.proton.core", name = "data-room", version.ref = "protonCore" }
+protoncore-presentation-compose = { group = "me.proton.core", name = "presentation-compose", version.ref = "protonCore" }
+protoncore-observability-dagger = { group = "me.proton.core", name = "observability-dagger", version.ref = "protonCore" }
+protoncore-account-recovery-dagger = { group = "me.proton.core", name = "account-recovery-dagger", version.ref = "protonCore" }
 
 lifecycle = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidx-lifecycle" }
 lifecycle-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }

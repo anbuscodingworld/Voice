@@ -35,6 +35,7 @@ import voice.core.logging.api.Logger
 import voice.core.playback.AutoRewindAmountStore
 import voice.core.playback.LockScreenSliderStore
 import voice.core.playback.SeekTimeStore
+import voice.core.protondrive.ProtonDriveService
 import voice.core.sleeptimer.SleepTimerPreferenceStore
 import voice.core.store.Store
 import voice.core.ui.CoverColorsStore
@@ -74,6 +75,7 @@ class SettingsViewModel(
   private val zone: () -> ZoneId,
   private val dispatcherProvider: DispatcherProvider,
   private val serverAccount: ServerAccount,
+  private val protonDriveService: ProtonDriveService,
   private val analytics: Analytics,
 ) : SettingsListener {
 
@@ -145,6 +147,11 @@ class SettingsViewModel(
     }
       .collectAsState(initial = null)
       .value
+    val protonDriveSignedIn = remember {
+      protonDriveService.account.map { it.signedIn }
+    }
+      .collectAsState(initial = false)
+      .value
     val dynamicColorAvailable = remember {
       dynamicColorAvailability.isSupported()
     }
@@ -200,6 +207,7 @@ class SettingsViewModel(
       folderNames = folderNames,
       foldersWithoutAccess = foldersWithoutAccess,
       audiobookshelfServer = audiobookshelfServer.name,
+      protonDriveSignedIn = protonDriveSignedIn,
     )
   }
 
@@ -333,6 +341,10 @@ class SettingsViewModel(
         },
       )
     }
+  }
+
+  override fun openProtonDrive() {
+    navigator.goTo(Destination.ProtonDriveSettings)
   }
 
   override fun setAutoSleepTimer(checked: Boolean) {

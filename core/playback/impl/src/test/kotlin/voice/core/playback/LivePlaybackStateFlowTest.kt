@@ -27,6 +27,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.runner.RunWith
 import voice.core.data.BookId
+import voice.core.protondrive.ProtonCache
 
 @RunWith(AndroidJUnit4::class)
 class LivePlaybackStateFlowTest {
@@ -40,7 +41,17 @@ class LivePlaybackStateFlowTest {
     }
   private val controller =
     spyk(
-      PlayerControllerImpl(mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk()),
+      PlayerControllerImpl(
+        mockk(),
+        mockk(),
+        mockk(),
+        mockk(),
+        mockk(),
+        mockk(),
+        mockk(),
+        mockk(),
+        mockk<ProtonCache>(relaxUnitFun = true),
+      ),
     )
 
   @BeforeTest

@@ -1,0 +1,52 @@
+plugins {
+  id("voice.library")
+  alias(libs.plugins.ksp)
+}
+
+dependencies {
+  implementation(projects.core.protondrive.api)
+  implementation(projects.core.data.api)
+  implementation(projects.core.store.api)
+  implementation(projects.core.initializer)
+  implementation(projects.core.playback.api)
+  implementation(projects.core.scanner)
+  implementation(projects.core.documentfile)
+  implementation(projects.core.common)
+  implementation(projects.core.logging.api)
+
+  api(libs.proton.drive.sdk)
+  api(libs.protoncore.account.manager.dagger)
+  api(libs.protoncore.account.manager.presentation)
+  api(libs.protoncore.account.dagger)
+  api(libs.protoncore.auth.dagger)
+  api(libs.protoncore.auth.presentation)
+  api(libs.protoncore.network.dagger)
+  api(libs.protoncore.crypto.dagger)
+  api(libs.protoncore.key.dagger)
+  api(libs.protoncore.user.dagger)
+  api(libs.protoncore.humanverification.dagger)
+  api(libs.protoncore.challenge.dagger)
+  api(libs.protoncore.util.android.dagger)
+  api(libs.protoncore.configuration.data)
+  api(libs.protoncore.feature.flag.dagger)
+  api(libs.protoncore.event.manager.dagger)
+  api(libs.protoncore.data.room)
+  api(libs.protoncore.presentation.compose)
+  api(libs.protoncore.observability.dagger)
+  api(libs.protoncore.account.recovery.dagger)
+  implementation(libs.workManager)
+
+  implementation(libs.retrofit.core)
+  implementation(libs.okhttp)
+  implementation(libs.media3.exoplayer)
+  implementation(libs.coroutines.core)
+  implementation(libs.coroutines.android)
+  implementation(libs.serialization.json)
+
+  implementation(libs.room.runtime)
+  ksp(libs.room.compiler)
+
+  testImplementation(libs.coroutines.test)
+  testImplementation(libs.junit)
+  testImplementation(libs.mockk)
+}

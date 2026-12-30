@@ -10,6 +10,7 @@ dependencies {
   implementation(projects.core.store.api)
   implementation(projects.core.initializer)
   implementation(projects.core.playback.api)
+  implementation(projects.core.protondrive.api)
   implementation(projects.core.strings)
 
   implementation(libs.bundles.retrofit)

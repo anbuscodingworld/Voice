@@ -47,6 +47,7 @@ import voice.core.playback.PlaybackCoordinator
 import voice.core.playback.PlayerController
 import voice.core.playback.RemoteProgressImpl
 import voice.core.playback.playstate.PlayStateManager
+import voice.core.protondrive.ProtonCache
 import voice.core.store.Store
 
 @RunWith(AndroidJUnit4::class)
@@ -82,7 +83,11 @@ class AccountSwitchDuringPlaybackTest {
       player,
       RemoteProgressImpl(
         repo,
-        PlaybackCoordinator(states, mockk(relaxUnitFun = true)),
+        PlaybackCoordinator(
+          states,
+          mockk(relaxUnitFun = true),
+          mockk<ProtonCache>(relaxUnitFun = true),
+        ),
         mockk {
           coEvery { applyIfLoaded(any()) } returns LoadedProgressResult.NotLoaded
         },

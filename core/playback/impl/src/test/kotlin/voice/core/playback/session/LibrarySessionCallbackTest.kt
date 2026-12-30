@@ -59,6 +59,7 @@ import voice.core.playback.playstate.PositionUpdater
 import voice.core.playback.session.search.BookSearchHandler
 import voice.core.playback.session.search.BookSearchParser
 import voice.core.playback.session.search.book
+import voice.core.protondrive.ProtonCache
 import voice.core.search.BookSearch
 import voice.core.search.BookSearchResult
 import voice.core.store.Store
@@ -82,9 +83,14 @@ class LibrarySessionCallbackTest {
   private val voicePlayer = mockk<VoicePlayer>(relaxed = true)
   private val positionUpdater = mockk<PositionUpdater>(relaxUnitFun = true)
   private val coordinator =
-    PlaybackCoordinator(PlayStateManager(), mockk(relaxUnitFun = true)).apply {
-      session = mockk<ActivePlayback> { every { this@mockk.player } returns voicePlayer }
-    }
+    PlaybackCoordinator(
+        PlayStateManager(),
+        mockk(relaxUnitFun = true),
+        mockk<ProtonCache>(relaxUnitFun = true),
+      )
+      .apply {
+        session = mockk<ActivePlayback> { every { this@mockk.player } returns voicePlayer }
+      }
   private val notificationSession =
     mockk<MediaSession>(relaxed = true) {
       every { isMediaNotificationController(any()) } returns true

@@ -11,6 +11,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.SetSerializer
 import voice.core.data.Book
 import voice.core.data.isIn
+import voice.core.data.isProton
 import voice.core.data.isRemote
 import voice.core.store.Store
 import voice.core.store.StoreFactory
@@ -42,7 +43,7 @@ class HiddenSourcesStore(store: Store<Set<LibrarySource>>) : Store<Set<LibrarySo
 }
 
 internal fun Book.source(folders: List<Uri>): LibrarySource? {
-  return if (id.isRemote) {
+  return if (id.isRemote || id.isProton) {
     content.serverLibraryId?.let(LibrarySource::ServerLibrary)
   } else {
     folders.firstOrNull { id.isIn(it) }?.let { LibrarySource.Folder(it.toString()) }

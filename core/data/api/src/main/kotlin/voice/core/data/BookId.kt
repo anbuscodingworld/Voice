@@ -23,8 +23,15 @@ public data class BookId(val value: String) {
 
 public const val AUDIOBOOKSHELF_SCHEME: String = "abs"
 
+public const val PROTON_SCHEME: String = "proton"
+
+public const val PROTON_FOLDER_SCHEME: String = "proton-folder"
+
 public val BookId.isRemote: Boolean
   get() = value.startsWith("$AUDIOBOOKSHELF_SCHEME:")
+
+public val BookId.isProton: Boolean
+  get() = value.startsWith("$PROTON_SCHEME:") || value.startsWith("$PROTON_FOLDER_SCHEME:")
 
 private const val AUDIO_SERIES_PREFIX = "podcast://series/"
 
@@ -42,7 +49,7 @@ public val BookId.isAudioSeries: Boolean
   get() = audioSeriesIdentifier != null
 
 public val BookId.isStreamed: Boolean
-  get() = isRemote || isAudioSeries
+  get() = isRemote || isAudioSeries || isProton
 
 public fun BookId.isIn(folder: Uri): Boolean {
   val book = toUri()

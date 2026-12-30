@@ -204,6 +204,19 @@ internal fun BookPlayContent(
     }
   }
 
+  val protonProgressBar: @Composable () -> Unit = {
+    when (val progress = viewState.protonProgress) {
+      null -> {}
+      is voice.core.protondrive.CacheProgress.Downloading ->
+        androidx.compose.material3.LinearProgressIndicator(
+          progress = {
+            progress.downloadedBytes.toFloat() / progress.totalBytes.coerceAtLeast(1L).toFloat()
+          },
+          modifier = Modifier.fillMaxWidth(),
+        )
+      else -> androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    }
+  }
   if (sideBySide) {
     Row(
       modifier =
@@ -213,6 +226,7 @@ internal fun BookPlayContent(
       Column(
         modifier = Modifier.weight(1F).fillMaxHeight().padding(vertical = 8.dp),
       ) {
+        protonProgressBar()
         Row(Modifier.fillMaxWidth()) {
           CloseButton(onClick = onCloseClick)
           Spacer(Modifier.weight(1F))
@@ -243,20 +257,22 @@ internal fun BookPlayContent(
       )
     }
   } else {
-    ControlsLayout(
-      cover = {
-        cover(
-          Modifier.fillMaxSize().padding(vertical = 8.dp),
-        )
-      },
-      control = control,
-      modifier =
-        Modifier.fillMaxSize()
-          .padding(contentPadding)
-          .wrapContentWidth()
-          .widthIn(max = MaxContentWidth)
-          .padding(horizontal = HORIZONTAL_PADDING),
-    )
+    Column(modifier = Modifier.fillMaxSize().padding(contentPadding)) {
+      protonProgressBar()
+      ControlsLayout(
+        cover = {
+          cover(
+            Modifier.fillMaxSize().padding(vertical = 8.dp),
+          )
+        },
+        control = control,
+        modifier =
+          Modifier.fillMaxSize()
+            .wrapContentWidth()
+            .widthIn(max = MaxContentWidth)
+            .padding(horizontal = HORIZONTAL_PADDING),
+      )
+    }
   }
 }
 

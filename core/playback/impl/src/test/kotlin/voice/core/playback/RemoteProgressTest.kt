@@ -24,6 +24,7 @@ import voice.core.data.repo.BookRepository
 import voice.core.data.withProgress
 import voice.core.playback.playstate.PlayStateManager
 import voice.core.playback.session.search.book
+import voice.core.protondrive.ProtonCache
 import voice.core.store.Store
 
 class RemoteProgressTest {
@@ -47,7 +48,12 @@ class RemoteProgressTest {
           current = current.update(secondArg<(BookContent) -> BookContent>())
         }
     }
-  private val coordinator = PlaybackCoordinator(PlayStateManager(), mockk(relaxUnitFun = true))
+  private val coordinator =
+    PlaybackCoordinator(
+      PlayStateManager(),
+      mockk(relaxUnitFun = true),
+      mockk<ProtonCache>(relaxUnitFun = true),
+    )
   private val progress =
     RemoteProgressImpl(
       repo,

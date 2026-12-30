@@ -77,6 +77,8 @@ internal fun LibrarySection(
   onAudiobookshelfClick: () -> Unit,
   onUseGridChange: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
+  protonDriveSignedIn: Boolean = false,
+  onProtonDriveClick: () -> Unit = {},
 ) {
   val colors = MaterialTheme.colorScheme
   // ux: the tertiary container is a light tone in the dark theme, which glares as a whole island
@@ -111,6 +113,7 @@ internal fun LibrarySection(
       summary = { FolderNames(folderNames) },
     )
     AudiobookshelfRow(audiobookshelfServer, onAudiobookshelfClick)
+    ProtonDriveRow(protonDriveSignedIn, onProtonDriveClick)
     Spacer(Modifier.height(12.dp))
     Row(
       modifier = Modifier.selectableGroup().padding(horizontal = 16.dp),
@@ -382,6 +385,33 @@ private fun AudiobookshelfRow(
       } else {
         Text(stringResource(StringsR.string.settings_library_audiobookshelf_summary))
       }
+    },
+  )
+}
+
+@Composable
+private fun ProtonDriveRow(
+  signedIn: Boolean,
+  onClick: () -> Unit,
+) {
+  IslandRow(
+    title = stringResource(StringsR.string.protondrive_title),
+    onClick = onClick,
+    leading = {
+      ShapedIcon(
+        icon = UiR.drawable.ic_cloud,
+        shape = MaterialShapes.Cookie9Sided,
+        containerColor = MaterialTheme.colorScheme.secondary,
+        contentColor = MaterialTheme.colorScheme.onSecondary,
+      )
+    },
+    summary = {
+      Text(
+        stringResource(
+          if (signedIn) StringsR.string.protondrive_signed_in
+          else StringsR.string.protondrive_summary,
+        ),
+      )
     },
   )
 }

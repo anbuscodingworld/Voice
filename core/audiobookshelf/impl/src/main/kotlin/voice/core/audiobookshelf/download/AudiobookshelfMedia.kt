@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.NoOpCacheEvictor
@@ -15,6 +16,7 @@ import androidx.media3.exoplayer.offline.ProgressiveDownloader
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.ElementsIntoSet
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
@@ -28,7 +30,9 @@ import voice.core.audiobookshelf.account.AccountStore
 import voice.core.audiobookshelf.account.PreferencesStore
 import voice.core.audiobookshelf.http.AudiobookshelfHttp
 import voice.core.audiobookshelf.trackRef
-import voice.core.playback.di.RemoteMediaDataSource
+import voice.core.data.AUDIOBOOKSHELF_SCHEME
+import voice.core.playback.di.PlaybackScope
+import voice.core.playback.di.RemoteUriSchemeHandler
 
 @SingleIn(AppScope::class)
 @Inject
@@ -61,17 +65,9 @@ internal class AudiobookshelfMedia(
     }
   }
 
-  /**
-   * product: Plays what was downloaded and streams the rest. Streaming doesn't write to the cache,
-   * which only holds what the listener chose to download.
-   */
-  val playbackDataSourceFactory: DataSource.Factory = DataSource.Factory {
-    dataSource(currentAccount(), cache())
-  }
+  fun currentAccount(): Account? = runBlocking { accountStore.data.first() }
 
-  private fun currentAccount(): Account? = runBlocking { accountStore.data.first() }
-
-  private fun dataSource(account: Account?, cache: SimpleCache?): DataSource {
+  fun downloadDataSource(account: Account?, cache: SimpleCache?): DataSource {
     var client = http.client
     val upstream = OkHttpDataSource.Factory { request -> client.newCall(request) }
     val source =
@@ -85,22 +81,27 @@ internal class AudiobookshelfMedia(
           .createDataSource()
 
     // guard: the SD card can still hold audio if it was missing during sign-out
-    return ResolvingDataSource(source) { spec ->
-      val uri = spec.uri.toString()
-      if (!isServerFile(uri)) {
-        client = http.client
-        return@ResolvingDataSource spec
-      }
-      val track =
-        account?.trackRef(uri) ?: throw IOException("The track belongs to another account")
-      if (!account.sameLogin(currentAccount())) throw IOException("The login changed")
-      client = http.authenticatedClient(account)
-      spec
-        .buildUpon()
-        .setUri("${account.serverUrl}api/items/${track.itemId}/file/${track.ino}")
-        .setKey(uri)
-        .build()
-    }
+    return ResolvingDataSource(
+      source,
+      object : ResolvingDataSource.Resolver {
+        override fun resolveDataSpec(spec: DataSpec): DataSpec {
+          val uri = spec.uri.toString()
+          if (!isServerFile(uri)) {
+            client = http.client
+            return spec
+          }
+          val track =
+            account?.trackRef(uri) ?: throw IOException("The track belongs to another account")
+          if (!account.sameLogin(currentAccount())) throw IOException("The login changed")
+          client = http.authenticatedClient(account)
+          return spec
+            .buildUpon()
+            .setUri("${account.serverUrl}api/items/${track.itemId}/file/${track.ino}")
+            .setKey(uri)
+            .build()
+        }
+      },
+    )
   }
 
   fun downloader(
@@ -112,7 +113,7 @@ internal class AudiobookshelfMedia(
     return ProgressiveDownloader(
       MediaItem.Builder().setUri(request.uri).setCustomCacheKey(request.customCacheKey).build(),
       CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory {
-        dataSource(account, cache = null)
+        downloadDataSource(account, cache = null)
       },
       executor,
     )
@@ -122,6 +123,53 @@ internal class AudiobookshelfMedia(
   fun clearCache() {
     val cache = cache() ?: return
     cache.keys.forEach(cache::removeResource)
+  }
+}
+
+/**
+ * Rewrites `abs:` chapter uris to the server's file url. The original uri stays the spec's key, so
+ * files the listener downloaded are served from the download cache instead of the network.
+ */
+@SingleIn(AppScope::class)
+@Inject
+class AudiobookshelfUriSchemeHandler
+internal constructor(
+  private val media: AudiobookshelfMedia,
+  private val http: AudiobookshelfHttp,
+) : RemoteUriSchemeHandler {
+
+  override val scheme: String = AUDIOBOOKSHELF_SCHEME
+
+  override fun resolve(spec: DataSpec): DataSpec {
+    val uri = spec.uri.toString()
+    if (!isServerFile(uri)) return spec
+    val account = media.currentAccount() ?: throw IOException("Not signed in to the server")
+    val track = account.trackRef(uri) ?: throw IOException("The track belongs to another account")
+    if (!account.sameLogin(media.currentAccount())) throw IOException("The login changed")
+    return spec
+      .buildUpon()
+      .setUri("${account.serverUrl}api/items/${track.itemId}/file/${track.ino}")
+      .setKey(uri)
+      .build()
+  }
+
+  override fun wrapUpstream(upstream: DataSource.Factory): DataSource.Factory = DataSource.Factory {
+    // guard: the authenticated client only attaches the token to the server's own urls, so other
+    // http playback (free books) is unaffected
+    val account = media.currentAccount()
+    val client = if (account == null) http.client else http.authenticatedClient(account)
+    val okHttp = OkHttpDataSource.Factory { request -> client.newCall(request) }
+    val cache = media.cache()
+    if (cache == null) {
+      okHttp.createDataSource()
+    } else {
+      CacheDataSource.Factory()
+        .setCache(cache)
+        .setUpstreamDataSourceFactory(okHttp)
+        .setCacheWriteDataSinkFactory(null)
+        .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        .createDataSource()
+    }
   }
 }
 
@@ -136,11 +184,12 @@ private object MissingStorageDownloader : Downloader {
 }
 
 @BindingContainer
-@ContributesTo(AppScope::class)
+@ContributesTo(PlaybackScope::class)
 object AudiobookshelfMediaModule {
 
   @Provides
-  @RemoteMediaDataSource
-  private fun remoteMediaDataSourceFactory(media: AudiobookshelfMedia): DataSource.Factory =
-    media.playbackDataSourceFactory
+  @ElementsIntoSet
+  private fun remoteUriSchemeHandlers(
+    handler: AudiobookshelfUriSchemeHandler,
+  ): Set<RemoteUriSchemeHandler> = setOf(handler)
 }

@@ -38,6 +38,7 @@ import voice.core.data.ListeningEvent
 import voice.core.data.category
 import voice.core.data.displayName
 import voice.core.data.durationMs
+import voice.core.data.isProton
 import voice.core.data.isRemote
 import voice.core.data.markForPosition
 import voice.core.data.nextInSeries
@@ -58,6 +59,8 @@ import voice.core.playback.misc.Decibel
 import voice.core.playback.overlay
 import voice.core.playback.playstate.PlayStateManager
 import voice.core.playback.withDefaultSpeed
+import voice.core.protondrive.CacheProgress
+import voice.core.protondrive.ProtonCache
 import voice.core.sleeptimer.SleepTimer
 import voice.core.sleeptimer.SleepTimerMode
 import voice.core.sleeptimer.SleepTimerMode.TimedWithDuration
@@ -90,6 +93,7 @@ class BookPlayViewModel(
   private val playerTimesStore: PlayerTimesStore,
   private val analytics: Analytics,
   private val audioSeriesRefresh: AudioSeriesRefresh,
+  private val protonCache: ProtonCache,
   @Assisted private val bookId: BookId,
 ) {
 
@@ -163,6 +167,15 @@ class BookPlayViewModel(
       book.chapters.take(book.currentChapterIndex).sumOf { it.chapterMarks.count() } +
         book.currentChapter.chapterMarks.indexOf(currentMark) +
         1
+    val protonProgress =
+      if (bookId.isProton) {
+        remember { protonCache.progress }
+          .collectAsState()
+          .value
+          .takeIf { it !is CacheProgress.Idle }
+      } else {
+        null
+      }
     val lastJump = remember { historyRecorder.lastJump }.collectAsState().value
     val unavailableBooks = remember {
       serverLibrary.unavailableBooks
@@ -206,6 +219,7 @@ class BookPlayViewModel(
       skipAmount = skipAmount,
       jumpBack = lastJump?.let { jumpBackViewState(book, it, chapterNumber) },
       unavailable = book.id in unavailableBooks,
+      protonProgress = protonProgress,
       upNext =
         nextBook?.let { next ->
           BookPlayViewState.UpNextViewState(
