@@ -131,6 +131,36 @@
     <string name="audiobookshelf.storage.switch.title">Change where downloads go?</string>
     <!-- Name of the self-hosted audiobook server. Product name, not translated. -->
     <string name="audiobookshelf.title" translatable="false">Audiobookshelf</string>
+    <!-- Name of the cloud service whose folders Voice can play audiobooks from. -->
+    <string name="protondrive.title" translatable="false">Proton Drive</string>
+    <!-- Summary of the Proton Drive row in the library settings when no account is signed in. -->
+    <string name="protondrive.summary">Sign in and pick a folder with audiobooks</string>
+    <!-- Summary of the Proton Drive row in the library settings when an account is signed in. -->
+    <string name="protondrive.signed.in">Signed in</string>
+    <!-- Title of the Proton Drive settings screen. -->
+    <string name="protondrive.settings.title">Proton Drive</string>
+    <!-- Button that starts the Proton account sign-in flow. -->
+    <string name="protondrive.sign.in">Sign in</string>
+    <!-- Button that signs out of the Proton account. -->
+    <string name="protondrive.sign.out">Sign out</string>
+    <!-- Label of the row that shows the configured Proton Drive folder. -->
+    <string name="protondrive.folder.label">Audiobook folder</string>
+    <!-- Button that opens the Proton Drive folder picker. -->
+    <string name="protondrive.folder.choose">Choose folder</string>
+    <!-- Button that starts the sync of the configured Proton Drive folder. -->
+    <string name="protondrive.sync.now">Sync now</string>
+    <!-- Text while the configured Proton Drive folder is loaded. -->
+    <string name="protondrive.loading">Loading…</string>
+    <!-- Row action that goes back up to the parent folder in the folder picker. -->
+    <string name="protondrive.folder.up">Up</string>
+    <!-- Button that selects the currently open folder in the folder picker. -->
+    <string name="protondrive.folder.select">Select this folder</string>
+    <!-- Error text when the Proton Drive folder can't be loaded. -->
+    <string name="protondrive.error">Could not load the folder</string>
+    <!-- Button that deletes every cached Proton Drive book. -->
+    <string name="protondrive.clear.cache">Clear cache</string>
+    <!-- Label of the row that shows the size of the Proton Drive cache. -->
+    <string name="protondrive.cache.size">Cache size</string>
     <!-- Button below the short text about an author on the author's screen. Opens the author's Wikipedia article in the browser. Write Wikipedia the way the language does, e.g. Википедия in Russian. -->
     <string name="author.wikipedia">Read more on Wikipedia</string>
     <!-- Bottom-sheet action for moving a book to the completed category. -->

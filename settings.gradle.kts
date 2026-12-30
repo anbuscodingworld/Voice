@@ -141,6 +141,12 @@ include(":core:audiobookshelf:impl")
 
 include(":features:audiobookshelf")
 
+include(":core:protondrive:api")
+
+include(":core:protondrive:impl")
+
+include(":features:protondrive")
+
 include(":core:foldersync")
 
 include(":core:freebooks")

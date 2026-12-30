@@ -83,6 +83,7 @@ import voice.core.playback.session.toMediaIdOrNull
 import voice.core.playback.stats.ListeningSessionRecorder
 import voice.core.playback.stats.ListeningTallyRecorder
 import voice.core.playback.stats.MemoryListeningStatsRepo
+import voice.core.protondrive.ProtonCache
 import voice.core.store.Store
 
 @RunWith(AndroidJUnit4::class)
@@ -191,7 +192,8 @@ internal abstract class VoicePlayerFixture(
         }
     }
   private val playState = PlayStateManager()
-  protected val coordinator = PlaybackCoordinator(playState, historyRecorder)
+  protected val coordinator =
+    PlaybackCoordinator(playState, historyRecorder, mockk<ProtonCache>(relaxUnitFun = true))
   protected val loadedProgress = LoadedBookProgress(repository, coordinator)
   protected val remoteProgress =
     RemoteProgressImpl(
@@ -315,6 +317,7 @@ internal abstract class VoicePlayerFixture(
             coordinator = coordinator,
             mediaItemProvider = mediaItemProvider,
             historyRecorder = historyRecorder,
+            protonCache = mockk<ProtonCache>(relaxUnitFun = true),
           ),
         )
       every { app.connection } returns

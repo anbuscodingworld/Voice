@@ -30,6 +30,7 @@ data class BookPlayViewState(
   val skipAmount: Duration,
   val jumpBack: JumpBackViewState?,
   val unavailable: Boolean = false,
+  val protonProgress: voice.core.protondrive.CacheProgress? = null,
   val playbackFailure: PlaybackFailure? = null,
   val upNext: UpNextViewState? = null,
   val times: PlayerTimes = PlayerTimes(),

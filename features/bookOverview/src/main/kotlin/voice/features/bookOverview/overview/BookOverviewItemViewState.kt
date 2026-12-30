@@ -13,6 +13,7 @@ import voice.core.data.Book
 import voice.core.data.BookCategory
 import voice.core.data.BookId
 import voice.core.data.category
+import voice.core.data.isProton
 import voice.core.data.seriesLine
 import voice.core.logging.api.Logger
 import voice.core.strings.R
@@ -103,8 +104,13 @@ internal fun Book.toItemViewState(
     id = id,
     progress = progress(),
     time =
-      if (category == BookCategory.NOT_STARTED) BookTime.Duration(formatTime(duration))
-      else BookTime.Remaining(formatTime(duration - position)),
+      if (category == BookCategory.NOT_STARTED) {
+        // product: a Proton Drive book shows its duration only after the first play scanned the
+        // files
+        BookTime.Duration(if (id.isProton && duration == 0L) "-" else formatTime(duration))
+      } else {
+        BookTime.Remaining(formatTime(duration - position))
+      },
     series = seriesLine,
     unavailable = unavailable,
     download = download,

@@ -152,6 +152,8 @@ private fun LazyListScope.sections(
       useGrid = viewState.useGrid,
       onFoldersClick = listener::openFolderPicker,
       onAudiobookshelfClick = listener::openAudiobookshelf,
+      onProtonDriveClick = listener::openProtonDrive,
+      protonDriveSignedIn = viewState.protonDriveSignedIn,
       onUseGridChange = listener::setUseGrid,
     )
   }

@@ -21,6 +21,7 @@ import voice.core.playback.session.MediaId
 import voice.core.playback.session.bookId
 import voice.core.playback.session.realChapterId
 import voice.core.playback.session.toMediaIdOrNull
+import voice.core.protondrive.ProtonCache
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -28,6 +29,7 @@ import voice.core.playback.session.toMediaIdOrNull
 class PlaybackCoordinator(
   private val state: PlayStateManager,
   private val history: ListeningHistoryRecorder,
+  private val protonCache: ProtonCache,
 ) : FileChangePlayback {
   internal val order = PlaybackOrder(MainScope())
   private val remoteWrite = Mutex()
@@ -80,7 +82,10 @@ class PlaybackCoordinator(
     remoteWrite.withLock { loading += bookId }
     try {
       order.awaitPositionSave(bookId)
-      return load()
+      return load().also {
+        // product: only the playing book stays in the Proton cache, the rest is evicted
+        protonCache.evictExcept(bookId)
+      }
     } finally {
       loading -= bookId
     }

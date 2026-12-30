@@ -30,6 +30,7 @@ import voice.core.data.BookPosition
 import voice.core.data.ChapterId
 import voice.core.data.ListeningEvent
 import voice.core.data.isBigJump
+import voice.core.data.isProton
 import voice.core.data.isStreamed
 import voice.core.data.markForPosition
 import voice.core.data.progressAt
@@ -52,6 +53,7 @@ import voice.core.playback.session.playbackItemForPosition
 import voice.core.playback.session.positionInMediaItem
 import voice.core.playback.session.startForPlay
 import voice.core.playback.session.toMediaIdOrNull
+import voice.core.protondrive.ProtonCache
 import voice.core.sleeptimer.SleepTimer
 
 @SingleIn(AppScope::class)
@@ -66,6 +68,7 @@ class PlayerControllerImpl(
   private val coordinator: PlaybackCoordinator,
   private val lastPlaybackSpeedStore: LastPlaybackSpeedStore,
   private val sleepTimer: Lazy<SleepTimer>,
+  private val protonCache: ProtonCache,
 ) : PlayerController {
 
   internal val livePlayback = LivePlayback()
@@ -305,6 +308,9 @@ class PlayerControllerImpl(
     if (player.currentBookId() == bookId && !player.playbackFacts().needsPreparation) {
       return true
     }
+    // product: Proton Drive books are cached on play, the chapters' files must be local before the
+    // player opens their proton:// uris
+    if (bookId.isProton && !protonCache.ensureCached(bookId)) return false
     return coordinator.loadBook(bookId) {
       val initial = bookRepository.get(bookId) ?: return@loadBook false
       if (!initial.content.isActive || currentBookStoreId.data.first() != bookId)

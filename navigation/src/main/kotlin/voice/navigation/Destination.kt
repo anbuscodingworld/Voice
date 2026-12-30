@@ -190,4 +190,10 @@ sealed interface Destination {
     override val trackingName: String
       get() = "AudiobookshelfSettings"
   }
+
+  @Serializable
+  data object ProtonDriveSettings : Compose {
+    override val trackingName: String
+      get() = "ProtonDriveSettings"
+  }
 }

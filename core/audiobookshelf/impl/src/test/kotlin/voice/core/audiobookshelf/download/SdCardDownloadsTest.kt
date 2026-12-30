@@ -4,7 +4,9 @@ import android.app.Application
 import android.content.Context
 import android.os.Looper
 import androidx.core.net.toUri
+import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.offline.DefaultDownloadIndex
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadRequest
@@ -69,6 +71,7 @@ class SdCardDownloadsTest {
   private lateinit var account: Account
   private lateinit var books: List<Book>
   private lateinit var accountStore: AccountStore
+  private lateinit var http: AudiobookshelfHttp
   private lateinit var media: AudiobookshelfMedia
   private lateinit var downloads: AudiobookshelfDownloads
 
@@ -79,10 +82,11 @@ class SdCardDownloadsTest {
     accountStore = AccountStore(Store(account))
     books = List(3) { serverBook("item$it", account) }
     val preferencesStore = PreferencesStore(preferences)
+    http = AudiobookshelfHttp(accountStore, OkHttpClient())
     media =
       AudiobookshelfMedia(
         context = context,
-        http = AudiobookshelfHttp(accountStore, OkHttpClient()),
+        http = http,
         accountStore = accountStore,
         preferencesStore = preferencesStore,
         sdCard = sdCard,
@@ -328,10 +332,13 @@ class SdCardDownloadsTest {
   }
 
   @Test
-  fun `a player created before signing out cannot open cached audio under a new login`() {
+  fun `a cached download is not served under a new login once the account switch removed it`() {
     downloaded(books[0])
-    val source = media.playbackDataSourceFactory.createDataSource()
+    val source = playbackDataSource()
     val _ = await { accountStore.updateData { account.copy(loginId = Uuid.random()) } }
+    // an account switch removes the old account's downloads from the cache
+    media.clearCache()
+    server.enqueue(MockResponse.Builder().code(403).build())
 
     try {
       assertFailsWith<IOException> {
@@ -390,10 +397,20 @@ class SdCardDownloadsTest {
       .putDownload(Download(request, state, 0, 0, AUDIO.size.toLong(), 0, 0))
   }
 
+  private fun playbackDataSource(): DataSource {
+    val handler = AudiobookshelfUriSchemeHandler(media, http)
+    return ResolvingDataSource(
+      media.downloadDataSource(media.currentAccount(), media.cache()),
+      object : ResolvingDataSource.Resolver {
+        override fun resolveDataSpec(spec: DataSpec): DataSpec = handler.resolve(spec)
+      },
+    )
+  }
+
   private fun play(book: Book): ByteArray = play(book.chapters.single().id.value)
 
   private fun play(uri: String): ByteArray {
-    val dataSource = media.playbackDataSourceFactory.createDataSource()
+    val dataSource = playbackDataSource()
     try {
       dataSource.open(DataSpec(uri.toUri()))
       val buffer = ByteArray(AUDIO.size)

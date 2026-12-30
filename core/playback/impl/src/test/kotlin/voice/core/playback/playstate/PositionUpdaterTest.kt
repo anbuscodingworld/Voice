@@ -22,6 +22,7 @@ import voice.core.data.repo.BookRepository
 import voice.core.playback.FakePlayer
 import voice.core.playback.PlaybackCoordinator
 import voice.core.playback.session.search.book
+import voice.core.protondrive.ProtonCache
 
 @RunWith(AndroidJUnit4::class)
 class PositionUpdaterTest {
@@ -52,7 +53,12 @@ class PositionUpdaterTest {
   private val playStateManager = PlayStateManager(playState)
   private val player = FakePlayer(book.id, contentPositionMs = 5_000)
 
-  private val coordinator = PlaybackCoordinator(playStateManager, mockk(relaxUnitFun = true))
+  private val coordinator =
+    PlaybackCoordinator(
+      playStateManager,
+      mockk(relaxUnitFun = true),
+      mockk<ProtonCache>(relaxUnitFun = true),
+    )
   private val updater =
     PositionUpdater(bookRepository, scope.backgroundScope, playStateManager, coordinator)
 

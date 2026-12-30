@@ -5,6 +5,7 @@ plugins {
 dependencies {
   implementation(projects.core.playback.api)
   implementation(projects.core.audiobookshelf.api)
+  implementation(projects.core.protondrive.api)
   implementation(projects.core.data.api)
   implementation(projects.core.store.api)
   implementation(projects.core.featureflag)

@@ -1114,6 +1114,7 @@ class BookPlayViewModelTest {
       lastPlaybackSpeedStore = LastPlaybackSpeedStore(Store(lastPlaybackSpeed)),
       playerTimesStore = PlayerTimesStore(playerTimes),
       analytics = analytics,
+      protonCache = mockk(relaxUnitFun = true),
     )
   }
 }

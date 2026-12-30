@@ -3,7 +3,7 @@ package voice.core.scanner
 import kotlin.time.Duration
 import voice.core.data.MarkData
 
-internal data class Metadata(
+public data class Metadata(
   val duration: Long,
   val artist: String?,
   val album: String?,
